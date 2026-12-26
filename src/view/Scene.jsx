@@ -1,13 +1,12 @@
 import { Canvas } from "@react-three/fiber"
+import { Suspense } from "react";
+import Phone from "./Phone";
 
 export default function Scene() {
     return(
-        <Canvas>
-            <pointLight position={[1,2,3]} intensity={50} />
-            <mesh>
-                <sphereGeometry args={[1]} />
-                <meshStandardMaterial color="red" />
-            </mesh>
+        <Canvas camera={{position: [-0.3, 0.3, 0.3]}}>
+            <pointLight position={[0,2,3]} intensity={50} />
+            <Suspense fallback={null}> <Phone/> </Suspense>
         </Canvas>
     );
 }
