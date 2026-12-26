@@ -6,7 +6,7 @@ import { RINGING } from "../model/states";
 
 export default function Phone() {
         const { scene, nodes } = useGLTF("/models/phone.glb");
-        const { phoneState, send } = usePhone()
+        const { phoneState, clickPhone} = usePhone()
         console.log(nodes.handset)
 
         useFrame((state) => {
@@ -14,9 +14,10 @@ export default function Phone() {
             if(phoneState === RINGING) {
                 nodes.handset.rotation.y = shake(t).x;
                 nodes.handset.rotation.z = shake(t).z;
-            } else 
+            } else {
                 nodes.handset.rotation.y = 0;
                 nodes.handset.rotation.z = 0;
+            }     
         })
-    return <primitive object={scene}/>
+    return <primitive onClick={clickPhone} object={scene}/>
 }
