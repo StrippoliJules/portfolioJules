@@ -6,6 +6,7 @@ import { createAudio } from "../model/music";
 export function usePhone() {
     const [phoneState, setPhone] = useState(IDLE);
     const audioRef = useRef(createAudio("/sounds/love_on_the_line.mp3"));
+    const ringToneRef = useRef(createAudio("/sounds/ringtone.wav"));
 
     useEffect(() => {
         const timer = setTimeout(() => {
@@ -26,12 +27,15 @@ export function usePhone() {
     useEffect(() => {
         if(phoneState === ANSWERED) {
            audioRef.current.audioPlay();
+           ringToneRef.current.audioPause();
+        } else if(phoneState === RINGING) {
+            ringToneRef.current.audioPlay();
         } else {
             audioRef.current.audioPause();
         }
 
     }, [phoneState]);
-
+    
     function send(action) {
         setPhone(nextState(phoneState, action))
     }
