@@ -5,7 +5,8 @@ import { usePhone } from "../viewmodel/usePhone";
 import { ANSWERED, RINGING, HANGING_UP, IDLE } from "../model/states";
 import { hangUp, pickUp } from "../model/pickUp";
 import { useEffect, useRef } from "react"
-import { HANG_UP_DURATION } from "../model/constants";
+import { HANG_UP_DURATION, ANSWERED_DURATION } from "../model/constants";
+
 
 export default function Phone() {
         const { scene, nodes } = useGLTF("/models/phone.glb");
