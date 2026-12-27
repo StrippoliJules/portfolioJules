@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { ANSWERED, IDLE, RINGING, nextState } from "../model/states"
+import { ANSWERED, HANGING_UP, IDLE, RINGING, nextState } from "../model/states"
+import { HANG_UP_DURATION } from "../model/constants";
 
 export function usePhone() {
     const [phoneState, setPhone] = useState(IDLE);
@@ -11,6 +12,15 @@ export function usePhone() {
         return () => clearTimeout(timer);
     }, []);
 
+    useEffect(() => {
+        if(phoneState === HANGING_UP) {
+        const timer = setTimeout(() => {
+                    send("done");
+                }, HANG_UP_DURATION);
+        return () => clearTimeout(timer);
+        }
+    }, [phoneState]);
+
     function send(action) {
         setPhone(nextState(phoneState, action))
     }
@@ -20,7 +30,7 @@ export function usePhone() {
             send("accept")
         } else if(phoneState === ANSWERED) {
             send("hangUp")
-        }
+        } 
     }
 
     return { phoneState, clickPhone, send }
