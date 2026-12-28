@@ -1,19 +1,22 @@
 import { useState, useEffect, useRef } from "react";
-import { ANSWERED, HANGING_UP, IDLE, RINGING, nextState } from "../model/states"
+import { ANSWERED, HANGING_UP, IDLE, RINGING, STARTING, nextState } from "../model/states"
 import { HANG_UP_DURATION } from "../model/constants";
 import { createAudio } from "../model/music";
 
 export function usePhone() {
-    const [phoneState, setPhone] = useState(IDLE);
+    const [phoneState, setPhone] = useState(STARTING);
+    const [soundOn, setSoundOn] = useState(false);
     const audioRef = useRef(createAudio("/sounds/love_on_the_line.mp3"));
     const ringToneRef = useRef(createAudio("/sounds/ringtone.wav"));
 
     useEffect(() => {
-        const timer = setTimeout(() => {
-            send("ring");
-        }, 500);
+        if(phoneState === IDLE) {
+            const timer = setTimeout(() => {
+                send("ring");
+            }, 500);
         return () => clearTimeout(timer);
-    }, []);
+        }
+    }, [phoneState]);
 
     useEffect(() => {
         if(phoneState === HANGING_UP) {
@@ -25,7 +28,8 @@ export function usePhone() {
     }, [phoneState]);
 
     useEffect(() => {
-        if(phoneState === ANSWERED) {
+        if(soundOn === true) {
+             if(phoneState === ANSWERED) {
            audioRef.current.audioPlay();
            ringToneRef.current.audioPause();
         } else if(phoneState === RINGING) {
@@ -33,8 +37,10 @@ export function usePhone() {
         } else {
             audioRef.current.audioPause();
         }
+    }
+       
 
-    }, [phoneState]);
+    }, [phoneState, soundOn]);
     
     function send(action) {
         setPhone(nextState(phoneState, action))
@@ -49,5 +55,15 @@ export function usePhone() {
         } 
     }
 
-    return { phoneState, clickPhone, send }
+    function clickAcceptPopUpStart() {
+            send("start")
+            setSoundOn(true);
+    }
+
+    function clickRefusePopUpStop() {
+            send("start")
+            setSoundOn(false);
+    }
+
+    return { phoneState, clickPhone, clickAcceptPopUpStart, clickRefusePopUpStop, send }
 }

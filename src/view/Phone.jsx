@@ -1,16 +1,14 @@
 import { useGLTF } from "@react-three/drei"
 import { useFrame } from "@react-three/fiber";
 import { shake } from "../model/shake";
-import { usePhone } from "../viewmodel/usePhone";
 import { ANSWERED, RINGING, HANGING_UP, IDLE } from "../model/states";
 import { hangUp, pickUp } from "../model/pickUp";
 import { useEffect, useRef } from "react"
 import { HANG_UP_DURATION, ANSWERED_DURATION } from "../model/constants";
 
 
-export default function Phone() {
+export default function Phone({phoneState, clickPhone}) {
         const { scene, nodes } = useGLTF("/models/phone.glb");
-        const { phoneState, clickPhone} = usePhone()
         const startRef = useRef(null);
 
         const restRef = useRef({
@@ -43,11 +41,12 @@ export default function Phone() {
                 startRef.current = t
             }   
                 nodes.handset.position.y = restRef.current.position.y + hangUp(startRef.current, t, HANG_UP_DURATION).lift;
-                nodes.handset.rotation.z = hangUp(startRef.current, t, HANG_UP_DURATION).tilt;
-                nodes.handset.rotation.x = hangUp(startRef.current, t, HANG_UP_DURATION).test;
+                nodes.handset.rotation.z = restRef.current.position.z + hangUp(startRef.current, t, HANG_UP_DURATION).tilt;
+                nodes.handset.rotation.x = restRef.current.position.x + hangUp(startRef.current, t, HANG_UP_DURATION).test;
                 break;
             case IDLE:
                  nodes.handset.position.y = restRef.current.position.y;
+                 nodes.handset.rotation.y = restRef.current.rotation.y;
                  nodes.handset.rotation.z = restRef.current.rotation.z;
                  nodes.handset.rotation.x = restRef.current.rotation.x;
                 break;
